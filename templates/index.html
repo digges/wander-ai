@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanderAI — IBM Watsonx.ai Travel Planner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════════
+       CSS CUSTOM PROPERTIES — Light & Dark themes
+    ═══════════════════════════════════════════════════ */
+    :root {
+      --bg:           #f8fafc;
+      --surface:      #ffffff;
+      --surface2:     #f1f5f9;
+      --border:       #e2e8f0;
+      --text:         #0f172a;
+      --text-muted:   #64748b;
+      --accent:       #6366f1;
+      --accent-light: #eef2ff;
+      --accent-dark:  #4f46e5;
+      --success:      #10b981;
+      --warning:      #f59e0b;
+      --danger:       #ef4444;
+      --chat-user:    #6366f1;
+      --chat-ai:      #ffffff;
+      --chat-ai-border: #e2e8f0;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:    0 4px 16px rgba(0,0,0,.08);
+      --shadow-lg:    0 10px 40px rgba(0,0,0,.1);
+      --radius:       14px;
+      --radius-sm:    8px;
+      --nav-h:        64px;
+      --sidebar-w:    280px;
+    }
+    [data-theme="dark"] {
+      --bg:           #0d1117;
+      --surface:      #161b22;
+      --surface2:     #21262d;
+      --border:       #30363d;
+      --text:         #e6edf3;
+      --text-muted:   #8b949e;
+      --accent:       #818cf8;
+      --accent-light: #1e1b4b;
+      --accent-dark:  #6366f1;
+      --chat-ai:      #161b22;
+      --chat-ai-border: #30363d;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.3);
+      --shadow-md:    0 4px 16px rgba(0,0,0,.4);
+      --shadow-lg:    0 10px 40px rgba(0,0,0,.5);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ::selection { background: var(--accent); color: #fff; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* ═══════════════════════════════════════════════════
+       TOP NAVIGATION
+    ═══════════════════════════════════════════════════ */
+    .topnav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand {
+      display: flex; align-items: center; gap: .6rem;
+      font-size: 1.25rem; font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .brand-tagline {
+      font-size: .75rem; color: var(--text-muted); font-weight: 400;
+      display: none;
+    }
+    @media(min-width:576px){ .brand-tagline { display: block; } }
+
+    .nav-tabs-top {
+      display: flex; gap: .25rem; flex: 1; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs-top::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      padding: .4rem .9rem; border-radius: 8px;
+      border: none; background: none; color: var(--text-muted);
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      white-space: nowrap; transition: all .2s;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .nav-tab:hover { background: var(--surface2); color: var(--text); }
+    .nav-tab.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+    .nav-tab i { font-size: .9rem; }
+
+    .nav-actions { display: flex; align-items: center; gap: .6rem; }
+    .btn-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); cursor: pointer;
+      display: grid; place-items: center; font-size: 1rem;
+      transition: all .2s;
+    }
+    .btn-icon:hover { background: var(--surface2); color: var(--text); }
+
+    /* ═══════════════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════════════ */
+    .app-layout {
+      margin-top: var(--nav-h);
+      min-height: calc(100vh - var(--nav-h));
+      display: flex;
+    }
+    .sidebar {
+      width: var(--sidebar-w); min-width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 1rem;
+      display: flex; flex-direction: column; gap: 1.25rem;
+      overflow-y: auto;
+      position: sticky; top: var(--nav-h);
+      height: calc(100vh - var(--nav-h));
+    }
+    .main-content {
+      flex: 1; overflow-y: auto;
+      padding: 1.5rem;
+      max-width: 100%;
+    }
+
+    /* Responsive sidebar */
+    @media(max-width: 991px) {
+      .sidebar { display: none; }
+      .sidebar.show { display: flex; position: fixed; top: var(--nav-h); left: 0; bottom: 0; z-index: 900; }
+      .sidebar-overlay { display: block !important; }
+    }
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; z-index: 899;
+      background: rgba(0,0,0,.4);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SIDEBAR COMPONENTS
+    ═══════════════════════════════════════════════════ */
+    .sidebar-section-title {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--text-muted);
+      padding: 0 .25rem;
+    }
+    .trip-context-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .9rem;
+    }
+    .trip-context-card label {
+      font-size: .72rem; font-weight: 600; color: var(--text-muted);
+      display: block; margin-bottom: .3rem;
+    }
+    .trip-context-card input,
+    .trip-context-card select {
+      width: 100%; padding: .4rem .6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: .82rem;
+      outline: none;
+      transition: border-color .2s;
+      margin-bottom: .6rem;
+    }
+    .trip-context-card input:focus,
+    .trip-context-card select:focus { border-color: var(--accent); }
+    .trip-context-card input:last-child,
+    .trip-context-card select:last-child { margin-bottom: 0; }
+
+    .quick-dest {
+      display: flex; flex-wrap: wrap; gap: .35rem;
+    }
+    .quick-dest-btn {
+      padding: .25rem .6rem; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-muted); font-size: .72rem; cursor: pointer;
+      transition: all .2s;
+    }
+    .quick-dest-btn:hover {
+      border-color: var(--accent); background: var(--accent-light); color: var(--accent);
+    }
+
+    .agent-badge {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-radius: var(--radius-sm);
+      padding: .75rem;
+      color: #fff;
+      font-size: .8rem;
+    }
+    .agent-badge .agent-name { font-weight: 700; font-size: .95rem; }
+    .agent-badge .agent-spec {
+      display: inline-block; margin-top: .3rem;
+      background: rgba(255,255,255,.2); border-radius: 99px;
+      padding: .15rem .6rem; font-size: .7rem; font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       TABS / PANELS
+    ═══════════════════════════════════════════════════ */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ═══════════════════════════════════════════════════
+       HERO (chat tab header)
+    ═══════════════════════════════════════════════════ */
+    .hero-strip {
+      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      color: #fff;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-strip::before {
+      content: '';
+      position: absolute; top: -40%; right: -5%;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.07);
+    }
+    .hero-strip::after {
+      content: '';
+      position: absolute; bottom: -50%; left: 10%;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.05);
+    }
+    .hero-strip h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: .25rem; }
+    .hero-strip p  { font-size: .88rem; opacity: .88; margin: 0; }
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem;
+    }
+    .hero-tag {
+      background: rgba(255,255,255,.18);
+      border-radius: 99px; padding: .2rem .75rem;
+      font-size: .72rem; font-weight: 600;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CHAT UI
+    ═══════════════════════════════════════════════════ */
+    .chat-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; flex-direction: column;
+      height: calc(100vh - var(--nav-h) - 230px);
+      min-height: 420px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto;
+      padding: 1.25rem;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+    .chat-msg {
+      display: flex; gap: .75rem; align-items: flex-start;
+      animation: fadeSlideUp .3s ease;
+    }
+    .chat-msg.user { flex-direction: row-reverse; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+    .msg-avatar.ai   { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .msg-avatar.user { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; }
+    .msg-bubble {
+      max-width: min(75%, 680px);
+      padding: .75rem 1rem;
+      border-radius: 14px;
+      font-size: .875rem;
+      line-height: 1.7;
+    }
+    .chat-msg.user .msg-bubble {
+      background: var(--chat-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.ai .msg-bubble {
+      background: var(--chat-ai);
+      border: 1px solid var(--chat-ai-border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-bubble .msg-time {
+      font-size: .68rem;
+      opacity: .6;
+      margin-top: .35rem;
+      display: block;
+    }
+    /* Render markdown-like content */
+    .msg-bubble strong { font-weight: 700; }
+    .msg-bubble h1, .msg-bubble h2, .msg-bubble h3 {
+      font-size: 1rem; font-weight: 700; margin: .75rem 0 .35rem;
+    }
+    .msg-bubble ul, .msg-bubble ol { padding-left: 1.25rem; margin: .4rem 0; }
+    .msg-bubble li { margin-bottom: .2rem; }
+    .msg-bubble table {
+      width: 100%; border-collapse: collapse;
+      font-size: .8rem; margin: .6rem 0;
+    }
+    .msg-bubble th {
+      background: var(--accent); color: #fff;
+      padding: .4rem .6rem; text-align: left;
+    }
+    .msg-bubble td {
+      padding: .35rem .6rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .msg-bubble tr:hover td { background: var(--surface2); }
+    .msg-bubble code {
+      background: var(--surface2); padding: .1rem .35rem;
+      border-radius: 4px; font-size: .83em;
+    }
+    .msg-bubble pre {
+      background: var(--surface2); padding: .75rem;
+      border-radius: 8px; overflow-x: auto;
+      font-size: .8rem; margin: .5rem 0;
+    }
+    .msg-bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: .75rem; margin: .5rem 0;
+      color: var(--text-muted);
+    }
+
+    /* Typing indicator */
+    .typing-indicator { display: flex; gap: 5px; padding: .6rem .8rem; }
+    .typing-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted);
+      animation: typingBounce 1.2s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: .2s; }
+    .typing-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: .5; }
+      30%            { transform: translateY(-6px); opacity: 1; }
+    }
+
+    .chat-input-bar {
+      border-top: 1px solid var(--border);
+      padding: .85rem 1rem;
+      display: flex; gap: .6rem; align-items: flex-end;
+    }
+    .chat-input-bar textarea {
+      flex: 1; resize: none; padding: .6rem .9rem;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface2); color: var(--text);
+      font-size: .875rem; line-height: 1.5;
+      outline: none; max-height: 120px;
+      transition: border-color .2s;
+      font-family: inherit;
+    }
+    .chat-input-bar textarea:focus { border-color: var(--accent); }
+    .btn-send {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--accent); border: none; color: #fff;
+      display: grid; place-items: center; cursor: pointer;
+      transition: all .2s; flex-shrink: 0; font-size: 1rem;
+    }
+    .btn-send:hover { background: var(--accent-dark); transform: scale(1.05); }
+    .btn-send:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* Quick prompts */
+    .quick-prompts {
+      padding: .6rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex; gap: .4rem; flex-wrap: wrap;
+    }
+    .quick-prompt-btn {
+      padding: .25rem .7rem; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-muted); font-size: .72rem; cursor: pointer;
+      transition: all .2s; font-family: inherit;
+    }
+    .quick-prompt-btn:hover {
+      border-color: var(--accent); background: var(--accent-light); color: var(--accent);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       CARDS (Dashboard, Itinerary, Budget, Group)
+    ═══════════════════════════════════════════════════ */
+    .section-title {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .5rem;
+    }
+    .section-title i { color: var(--accent); }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem; margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .2s;
+    }
+    .stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .stat-card .stat-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 1.2rem;
+      margin-bottom: .75rem;
+    }
+    .stat-card .stat-value { font-size: 1.5rem; font-weight: 800; }
+    .stat-card .stat-label { font-size: .78rem; color: var(--text-muted); margin-top: .15rem; }
+    .icon-purple { background: #ede9fe; color: #7c3aed; }
+    .icon-blue   { background: #dbeafe; color: #2563eb; }
+    .icon-green  { background: #d1fae5; color: #059669; }
+    .icon-orange { background: #ffedd5; color: #ea580c; }
+    [data-theme="dark"] .icon-purple { background: #2d1b69; }
+    [data-theme="dark"] .icon-blue   { background: #1e3a5f; }
+    [data-theme="dark"] .icon-green  { background: #064e3b; }
+    [data-theme="dark"] .icon-orange { background: #7c2d12; }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+    }
+    .panel-card h3 {
+      font-size: .95rem; font-weight: 700;
+      margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem;
+    }
+    .panel-card h3 i { color: var(--accent); }
+
+    /* Form controls */
+    .form-label-sm { font-size: .78rem; font-weight: 600; margin-bottom: .35rem; display: block; }
+    .form-control-sm, .form-select-sm {
+      padding: .45rem .7rem; font-size: .82rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%; outline: none;
+      transition: border-color .2s;
+    }
+    .form-control-sm:focus, .form-select-sm:focus { border-color: var(--accent); }
+
+    .btn-primary-sm {
+      padding: .5rem 1.1rem; border-radius: 8px;
+      background: var(--accent); color: #fff; border: none;
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: all .2s; display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .btn-primary-sm:hover { background: var(--accent-dark); }
+    .btn-primary-sm:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-outline-sm {
+      padding: .5rem 1.1rem; border-radius: 8px;
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: .82rem; font-weight: 600; cursor: pointer;
+      transition: all .2s; display: inline-flex; align-items: center; gap: .4rem;
+    }
+    .btn-outline-sm:hover { background: var(--accent-light); }
+
+    /* Result areas */
+    .result-area {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      font-size: .875rem; line-height: 1.75;
+      margin-top: 1rem;
+      min-height: 80px;
+    }
+    .result-area h1, .result-area h2, .result-area h3 {
+      font-size: 1rem; font-weight: 700; margin: .8rem 0 .35rem; color: var(--accent);
+    }
+    .result-area ul, .result-area ol { padding-left: 1.4rem; margin: .4rem 0; }
+    .result-area li { margin-bottom: .25rem; }
+    .result-area table {
+      width: 100%; border-collapse: collapse; margin: .75rem 0; font-size: .82rem;
+    }
+    .result-area th {
+      background: var(--accent); color: #fff;
+      padding: .45rem .7rem; text-align: left;
+    }
+    .result-area td { padding: .4rem .7rem; border-bottom: 1px solid var(--border); }
+    .result-area tr:hover td { background: var(--surface); }
+    .result-area blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: .75rem; color: var(--text-muted); margin: .5rem 0;
+    }
+    .result-area code {
+      background: var(--border); padding: .1rem .3rem; border-radius: 4px; font-size: .82em;
+    }
+    .result-area strong { font-weight: 700; }
+    .result-area em { color: var(--text-muted); }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block; width: 20px; height: 20px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Weather widget */
+    .weather-widget {
+      display: flex; align-items: center; gap: .75rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .6rem 1rem;
+      font-size: .82rem; margin-bottom: 1rem;
+    }
+    .weather-widget .temp { font-size: 1.3rem; font-weight: 700; color: var(--accent); }
+
+    /* Budget slider / range */
+    .range-group { position: relative; }
+    .range-group input[type=range] {
+      width: 100%; accent-color: var(--accent);
+    }
+    .range-labels { display: flex; justify-content: space-between; font-size: .7rem; color: var(--text-muted); }
+
+    /* Travel style pills */
+    .style-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .style-pill {
+      padding: .35rem .9rem; border-radius: 99px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--text-muted); font-size: .78rem; cursor: pointer;
+      transition: all .2s; font-family: inherit;
+    }
+    .style-pill.selected {
+      border-color: var(--accent); background: var(--accent-light);
+      color: var(--accent); font-weight: 600;
+    }
+
+    /* Group member badges */
+    .member-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 99px; padding: .25rem .75rem;
+      font-size: .78rem;
+    }
+
+    /* Destination cards grid */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: .75rem;
+    }
+    .dest-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .75rem .6rem;
+      text-align: center; cursor: pointer;
+      font-size: .78rem; font-weight: 500;
+      transition: all .2s;
+    }
+    .dest-card:hover {
+      border-color: var(--accent); background: var(--accent-light); color: var(--accent);
+      transform: translateY(-2px); box-shadow: var(--shadow-sm);
+    }
+    .dest-card .dest-flag { font-size: 1.4rem; display: block; margin-bottom: .35rem; }
+
+    /* Tab content transitions */
+    .tab-panel { animation: fadeIn .25s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Notification / toast */
+    .toast-area {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 2000;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .toast-msg {
+      background: var(--text); color: var(--bg);
+      padding: .6rem 1.1rem; border-radius: 10px;
+      font-size: .82rem; font-weight: 500;
+      box-shadow: var(--shadow-md);
+      animation: toastIn .3s ease, toastOut .3s ease 3s forwards;
+    }
+    @keyframes toastIn  { from { opacity: 0; transform: translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes toastOut { from { opacity:1; } to { opacity:0; } }
+
+    /* Mobile bottom nav */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 990;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: .4rem 0;
+    }
+    @media(max-width: 575px) {
+      .mobile-nav { display: flex; }
+      .main-content { padding-bottom: 70px; }
+    }
+    .mobile-nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: .2rem; font-size: .62rem; color: var(--text-muted);
+      background: none; border: none; cursor: pointer; padding: .3rem;
+      transition: color .2s;
+    }
+    .mobile-nav-btn i { font-size: 1.1rem; }
+    .mobile-nav-btn.active { color: var(--accent); }
+
+    /* Responsive adjustments */
+    @media(max-width: 767px) {
+      .main-content { padding: 1rem; }
+      .chat-container { height: calc(100vh - var(--nav-h) - 280px); }
+      .hero-strip h1 { font-size: 1.2rem; }
+    }
+    @media(max-width: 575px) {
+      .hero-strip { padding: 1.1rem 1.1rem; }
+      .nav-tab span { display: none; }
+      .nav-tab i { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOP NAVIGATION
+══════════════════════════════════════════════════════════════ -->
+<nav class="topnav">
+  <button class="btn-icon d-lg-none" id="sidebarToggle" title="Trip Context">
+    <i class="bi bi-layout-sidebar"></i>
+  </button>
+  <div class="brand">
+    <span>🗺️</span>
+    <div>
+      <div>WanderAI</div>
+      <div class="brand-tagline">IBM Watsonx.ai Travel Planner</div>
+    </div>
+  </div>
+  <div class="nav-tabs-top" id="mainNavTabs">
+    <button class="nav-tab active" data-tab="chat"><i class="bi bi-chat-dots"></i><span>AI Chat</span></button>
+    <button class="nav-tab" data-tab="dashboard"><i class="bi bi-speedometer2"></i><span>Dashboard</span></button>
+    <button class="nav-tab" data-tab="itinerary"><i class="bi bi-map"></i><span>Itinerary</span></button>
+    <button class="nav-tab" data-tab="budget"><i class="bi bi-calculator"></i><span>Budget</span></button>
+    <button class="nav-tab" data-tab="group"><i class="bi bi-people"></i><span>Group/Family</span></button>
+    <button class="nav-tab" data-tab="destinations"><i class="bi bi-geo-alt"></i><span>Destinations</span></button>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" id="darkModeToggle" title="Toggle dark mode">
+      <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+    </button>
+    <button class="btn-icon" id="clearChatBtn" title="Clear chat">
+      <i class="bi bi-trash3"></i>
+    </button>
+  </div>
+</nav>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP LAYOUT
+══════════════════════════════════════════════════════════════ -->
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="mainSidebar">
+
+    <div class="agent-badge">
+      <div class="agent-name">🤖 WanderAI</div>
+      <div style="font-size:.72rem;opacity:.8;margin-top:.15rem;">Powered by IBM Watsonx.ai Granite</div>
+      <span class="agent-spec" id="agentSpecBadge">balanced</span>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title mb-2">Trip Context</div>
+      <div class="trip-context-card">
+        <label>✈️ Destination</label>
+        <input type="text" id="ctx-destination" placeholder="e.g. Goa, Bali, Thailand" />
+        <label>📅 Duration (days)</label>
+        <input type="number" id="ctx-duration" value="5" min="1" max="30" />
+        <label>👥 Travelers</label>
+        <input type="number" id="ctx-travelers" value="1" min="1" max="50" />
+        <label>💰 Budget (₹)</label>
+        <input type="text" id="ctx-budget" placeholder="e.g. 50000" />
+        <label>🗓️ Start Date</label>
+        <input type="date" id="ctx-start-date" />
+        <label>🎒 Travel Style</label>
+        <select id="ctx-style">
+          <option value="balanced">Balanced</option>
+          <option value="budget">Budget</option>
+          <option value="adventure">Adventure</option>
+          <option value="luxury">Luxury</option>
+          <option value="family">Family</option>
+          <option value="solo">Solo</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <div class="sidebar-section-title mb-2">Quick Destinations</div>
+      <div class="quick-dest" id="quickDestinations">
+        <button class="quick-dest-btn" onclick="setDestination('Goa')">🏖️ Goa</button>
+        <button class="quick-dest-btn" onclick="setDestination('Manali')">🏔️ Manali</button>
+        <button class="quick-dest-btn" onclick="setDestination('Kerala')">🌴 Kerala</button>
+        <button class="quick-dest-btn" onclick="setDestination('Rajasthan')">🏰 Rajasthan</button>
+        <button class="quick-dest-btn" onclick="setDestination('Bali')">🌺 Bali</button>
+        <button class="quick-dest-btn" onclick="setDestination('Thailand')">🐘 Thailand</button>
+        <button class="quick-dest-btn" onclick="setDestination('Ladakh')">🏔️ Ladakh</button>
+        <button class="quick-dest-btn" onclick="setDestination('Maldives')">🐠 Maldives</button>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;">
+      <div style="font-size:.7rem;color:var(--text-muted);text-align:center;padding:.5rem 0;">
+        IBM Watsonx.ai · Granite Models<br/>
+        <span id="modelDisplay" style="color:var(--accent);">ibm/granite-3-8b-instruct</span>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main-content">
+
+    <!-- ══════════ TAB: CHAT ══════════ -->
+    <div class="tab-panel active" id="tab-chat">
+      <div class="hero-strip">
+        <h1>🗺️ Plan your perfect trip with AI</h1>
+        <p>Ask me anything — itineraries, budgets, visa info, food tips, group travel & more!</p>
+        <div class="hero-tags">
+          <span class="hero-tag">🇮🇳 Indian Traveler Focus</span>
+          <span class="hero-tag">🌿 Veg-Friendly Tips</span>
+          <span class="hero-tag">💰 Budget in ₹ INR</span>
+          <span class="hero-tag">👨‍👩‍👧 Family &amp; Group Plans</span>
+          <span class="hero-tag">🌤️ Live Weather</span>
+        </div>
+      </div>
+
+      <div id="weatherBanner" class="weather-widget d-none">
+        <span id="weatherIcon" style="font-size:1.6rem;"></span>
+        <div>
+          <div id="weatherDesc" style="font-weight:600;"></div>
+          <div id="weatherDetail" style="color:var(--text-muted);font-size:.75rem;"></div>
+        </div>
+        <div class="ms-auto temp" id="weatherTemp"></div>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <!-- Welcome message -->
+          <div class="chat-msg ai">
+            <div class="msg-avatar ai"><i class="bi bi-robot"></i></div>
+            <div class="msg-bubble">
+              <strong>Namaste! 🙏 I'm WanderAI</strong>, your AI-powered travel companion built on IBM Watsonx.ai Granite.<br/><br/>
+              I can help you with:<br/>
+              🗺️ <strong>Day-by-day itineraries</strong> tailored to your style<br/>
+              💰 <strong>Budget breakdowns</strong> in ₹ INR<br/>
+              ✈️ <strong>Visa-free &amp; budget routes</strong> for Indian travelers<br/>
+              👨‍👩‍👧 <strong>Family &amp; group trip</strong> planning<br/>
+              🌿 <strong>Vegetarian &amp; Jain food</strong> recommendations<br/>
+              🌤️ <strong>Live weather</strong> for your destination<br/><br/>
+              <em>Where would you like to go? Tell me your dream destination! ✈️</em>
+              <span class="msg-time">Just now</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-prompts" id="quickPrompts">
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Plan 5-day Goa trip ₹30k</button>
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Best visa-free countries for Indians</button>
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Family trip to Kerala with kids</button>
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Budget Bali trip from Delhi</button>
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Solo trek Manali to Spiti</button>
+          <button class="quick-prompt-btn" onclick="sendQuickPrompt(this)">Vegetarian food guide Thailand</button>
+        </div>
+
+        <div class="chat-input-bar">
+          <textarea
+            id="chatInput"
+            rows="1"
+            placeholder="Ask about destinations, itineraries, budgets, visa, food… (Press Enter to send)"
+          ></textarea>
+          <button class="btn-send" id="sendBtn" onclick="sendMessage()">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: DASHBOARD ══════════ -->
+    <div class="tab-panel" id="tab-dashboard">
+      <div class="section-title"><i class="bi bi-speedometer2"></i> Trip Dashboard</div>
+
+      <div class="card-grid">
+        <div class="stat-card">
+          <div class="stat-icon icon-purple"><i class="bi bi-geo-alt-fill"></i></div>
+          <div class="stat-value" id="dash-destination">—</div>
+          <div class="stat-label">Current Destination</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-blue"><i class="bi bi-calendar-week"></i></div>
+          <div class="stat-value" id="dash-duration">—</div>
+          <div class="stat-label">Trip Duration (days)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-green"><i class="bi bi-currency-rupee"></i></div>
+          <div class="stat-value" id="dash-budget">—</div>
+          <div class="stat-label">Total Budget (₹)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon icon-orange"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-value" id="dash-travelers">—</div>
+          <div class="stat-label">Travelers</div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="panel-card">
+            <h3><i class="bi bi-lightning-charge-fill"></i> Quick Actions</h3>
+            <div class="d-flex flex-column gap-2">
+              <button class="btn-primary-sm w-100" onclick="switchTab('itinerary')">
+                <i class="bi bi-map"></i> Generate Itinerary
+              </button>
+              <button class="btn-primary-sm w-100" onclick="switchTab('budget')">
+                <i class="bi bi-calculator"></i> Calculate Budget
+              </button>
+              <button class="btn-primary-sm w-100" onclick="switchTab('group')">
+                <i class="bi bi-people"></i> Group Trip Planner
+              </button>
+              <button class="btn-outline-sm w-100" onclick="switchTab('chat')">
+                <i class="bi bi-chat-dots"></i> Chat with AI
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="panel-card">
+            <h3><i class="bi bi-info-circle-fill"></i> Trip Summary</h3>
+            <div id="dashSummary" style="font-size:.85rem;color:var(--text-muted);line-height:1.9;">
+              <div>🗺️ Destination: <strong id="dash-dest-2">Not set</strong></div>
+              <div>📅 Duration: <strong id="dash-dur-2">Not set</strong></div>
+              <div>🎒 Style: <strong id="dash-style-2">Not set</strong></div>
+              <div>👥 Travelers: <strong id="dash-trav-2">Not set</strong></div>
+              <div>🗓️ Start: <strong id="dash-date-2">Not set</strong></div>
+              <div style="margin-top:.5rem;">
+                <em style="font-size:.75rem;">Set trip details in the sidebar to populate this dashboard.</em>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-star-fill"></i> AI Travel Tips</h3>
+        <div id="dashTips" style="font-size:.85rem;line-height:1.8;color:var(--text-muted);">
+          <div>🌴 <strong>Best season for Goa:</strong> November to February for pleasant weather.</div>
+          <div>💳 <strong>Forex Tip:</strong> Use Niyo Global or Wise card abroad — zero forex markup fees.</div>
+          <div>🛂 <strong>Visa Hack:</strong> Thailand, Bali &amp; Sri Lanka offer visa-on-arrival for Indians — great first international trips!</div>
+          <div>🌿 <strong>Veggie Traveler:</strong> Japan, Italy, Singapore &amp; SE Asia all have excellent vegetarian options.</div>
+          <div>✈️ <strong>Budget Flights:</strong> Book IndiGo, Air Asia &amp; SpiceJet 6–8 weeks in advance for best fares.</div>
+          <div>🏨 <strong>Accommodation:</strong> Hostels for solo, Airbnb villas for groups — save up to 40% vs hotels.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: ITINERARY BUILDER ══════════ -->
+    <div class="tab-panel" id="tab-itinerary">
+      <div class="section-title"><i class="bi bi-map"></i> AI Itinerary Builder</div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-sliders"></i> Trip Configuration</h3>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">✈️ Destination *</label>
+            <input type="text" class="form-control-sm" id="itin-destination" placeholder="e.g. Rajasthan, Bali, Vietnam" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">📅 Duration (days)</label>
+            <input type="number" class="form-control-sm" id="itin-duration" value="5" min="1" max="30" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">👥 No. of Travelers</label>
+            <input type="number" class="form-control-sm" id="itin-travelers" value="1" min="1" max="50" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">🗓️ Start Date</label>
+            <input type="date" class="form-control-sm" id="itin-start-date" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">👨‍👩‍👧 Group Type</label>
+            <select class="form-select-sm" id="itin-group-type">
+              <option value="solo">Solo</option>
+              <option value="couple">Couple</option>
+              <option value="family">Family with Kids</option>
+              <option value="friends">Friends Group</option>
+              <option value="senior">Senior / Elderly</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">💰 Budget Level</label>
+            <select class="form-select-sm" id="itin-budget">
+              <option value="budget">Budget (₹)</option>
+              <option value="moderate" selected>Moderate (₹₹)</option>
+              <option value="luxury">Luxury (₹₹₹)</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label-sm">🎒 Travel Style</label>
+            <div class="style-pills" id="itinStylePills">
+              <button class="style-pill selected" data-style="balanced">⚖️ Balanced</button>
+              <button class="style-pill" data-style="adventure">🧗 Adventure</button>
+              <button class="style-pill" data-style="culture">🏛️ Culture & Heritage</button>
+              <button class="style-pill" data-style="beach">🏖️ Beach & Relax</button>
+              <button class="style-pill" data-style="food">🍜 Food & Cuisine</button>
+              <button class="style-pill" data-style="wildlife">🦁 Wildlife & Nature</button>
+              <button class="style-pill" data-style="luxury">💎 Luxury</button>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="form-label-sm">📝 Special Requirements</label>
+            <input type="text" class="form-control-sm" id="itin-special" placeholder="e.g. vegetarian only, wheelchair accessible, honeymoon, anniversary…" />
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-sm" id="generateItinBtn" onclick="generateItinerary()">
+              <i class="bi bi-magic"></i> Generate AI Itinerary
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="itinResult" class="d-none">
+        <div class="panel-card">
+          <h3><i class="bi bi-calendar-check-fill"></i> Your Personalized Itinerary
+            <button class="btn-outline-sm ms-auto" onclick="copyResult('itinContent')">
+              <i class="bi bi-clipboard"></i> Copy
+            </button>
+          </h3>
+          <div id="itinWeather" class="weather-widget d-none mb-3"></div>
+          <div class="result-area" id="itinContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: BUDGET CALCULATOR ══════════ -->
+    <div class="tab-panel" id="tab-budget">
+      <div class="section-title"><i class="bi bi-calculator"></i> Budget Calculator</div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-sliders"></i> Trip Details</h3>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">✈️ Destination *</label>
+            <input type="text" class="form-control-sm" id="bud-destination" placeholder="e.g. Bali, Goa, Paris" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">🏙️ Departing From</label>
+            <input type="text" class="form-control-sm" id="bud-from" placeholder="e.g. Delhi, Mumbai, Chennai" value="Delhi" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">📅 Duration (days)</label>
+            <input type="number" class="form-control-sm" id="bud-duration" value="5" min="1" max="30" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">👥 No. of Travelers</label>
+            <input type="number" class="form-control-sm" id="bud-travelers" value="2" min="1" max="50" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">👨‍👩‍👧 Group Type</label>
+            <select class="form-select-sm" id="bud-group-type">
+              <option value="solo">Solo</option>
+              <option value="couple" selected>Couple</option>
+              <option value="family">Family</option>
+              <option value="friends">Friends Group</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">💎 Travel Tier</label>
+            <select class="form-select-sm" id="bud-style">
+              <option value="budget">Budget</option>
+              <option value="mid-range" selected>Mid-Range</option>
+              <option value="luxury">Luxury</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-sm" id="calcBudgetBtn" onclick="calculateBudget()">
+              <i class="bi bi-calculator-fill"></i> Calculate Budget
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="budgetResult" class="d-none">
+        <div class="panel-card">
+          <h3><i class="bi bi-currency-rupee"></i> Budget Breakdown
+            <button class="btn-outline-sm ms-auto" onclick="copyResult('budgetContent')">
+              <i class="bi bi-clipboard"></i> Copy
+            </button>
+          </h3>
+          <div class="result-area" id="budgetContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: GROUP / FAMILY PLANNER ══════════ -->
+    <div class="tab-panel" id="tab-group">
+      <div class="section-title"><i class="bi bi-people"></i> Group &amp; Family Trip Planner</div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-sliders"></i> Group Details</h3>
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">✈️ Destination *</label>
+            <input type="text" class="form-control-sm" id="grp-destination" placeholder="e.g. Kerala, Thailand, Andaman" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">📅 Duration (days)</label>
+            <input type="number" class="form-control-sm" id="grp-duration" value="7" min="1" max="30" />
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <label class="form-label-sm">👥 Group Type</label>
+            <select class="form-select-sm" id="grp-type">
+              <option value="family">Family</option>
+              <option value="friends">Friends</option>
+              <option value="corporate">Corporate Retreat</option>
+              <option value="wedding">Wedding / Celebration</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-sm">🧑 Adults</label>
+            <input type="number" class="form-control-sm" id="grp-adults" value="2" min="1" max="30" />
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-sm">👦 Children</label>
+            <input type="number" class="form-control-sm" id="grp-children" value="1" min="0" max="20" />
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label-sm">👴 Elderly (60+)</label>
+            <input type="number" class="form-control-sm" id="grp-elderly" value="0" min="0" max="20" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-sm">💰 Budget Per Person (₹)</label>
+            <input type="number" class="form-control-sm" id="grp-budget-pp" value="25000" min="1000" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label-sm">⚠️ Special Needs</label>
+            <input type="text" class="form-control-sm" id="grp-special" placeholder="Wheelchair, dietary restrictions, medical…" />
+          </div>
+          <div class="col-12">
+            <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.82rem;">
+              <i class="bi bi-people-fill" style="color:var(--accent);"></i>
+              <strong>Group Preview:</strong>
+              <span class="member-badge" id="grp-adults-badge">👨 2 Adults</span>
+              <span class="member-badge" id="grp-children-badge">👦 1 Child</span>
+              <span class="member-badge" id="grp-elderly-badge" style="display:none;">👴 0 Elderly</span>
+            </div>
+          </div>
+          <div class="col-12">
+            <button class="btn-primary-sm" id="planGroupBtn" onclick="planGroupTrip()">
+              <i class="bi bi-magic"></i> Generate Group Plan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="groupResult" class="d-none">
+        <div class="panel-card">
+          <h3><i class="bi bi-people-fill"></i> Your Group Trip Plan
+            <button class="btn-outline-sm ms-auto" onclick="copyResult('groupContent')">
+              <i class="bi bi-clipboard"></i> Copy
+            </button>
+          </h3>
+          <div id="grpWeather" class="weather-widget d-none mb-3"></div>
+          <div class="result-area" id="groupContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB: DESTINATIONS ══════════ -->
+    <div class="tab-panel" id="tab-destinations">
+      <div class="section-title"><i class="bi bi-geo-alt"></i> Destination Explorer</div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-house-heart-fill"></i> Top Domestic Destinations</h3>
+        <div class="dest-grid" id="domesticGrid"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-airplane-fill"></i> Visa-Friendly International Destinations for Indians</h3>
+        <div class="dest-grid" id="internationalGrid"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="bi bi-tags-fill"></i> Budget Flight Routes from India</h3>
+        <div id="budgetRoutesList" style="font-size:.85rem;line-height:2;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ─── Mobile bottom navigation ─── -->
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-btn active" data-tab="chat"><i class="bi bi-chat-dots"></i>Chat</button>
+  <button class="mobile-nav-btn" data-tab="itinerary"><i class="bi bi-map"></i>Itinerary</button>
+  <button class="mobile-nav-btn" data-tab="budget"><i class="bi bi-calculator"></i>Budget</button>
+  <button class="mobile-nav-btn" data-tab="group"><i class="bi bi-people"></i>Group</button>
+  <button class="mobile-nav-btn" data-tab="dashboard"><i class="bi bi-speedometer2"></i>More</button>
+</nav>
+
+<!-- ─── Toast area ─── -->
+<div class="toast-area" id="toastArea"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ─────────────────────────────────────────────────────────
+   STATE
+───────────────────────────────────────────────────────── */
+let chatHistory = [];
+let selectedItinStyle = 'balanced';
+let isDark = false;
+
+/* ─────────────────────────────────────────────────────────
+   DARK MODE
+───────────────────────────────────────────────────────── */
+function toggleDark() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('darkModeIcon').className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
+  localStorage.setItem('wanderai-dark', isDark);
+}
+(function initDark() {
+  isDark = localStorage.getItem('wanderai-dark') === 'true';
+  if (isDark) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('darkModeIcon').className = 'bi bi-sun';
+  }
+})();
+document.getElementById('darkModeToggle').addEventListener('click', toggleDark);
+
+/* ─────────────────────────────────────────────────────────
+   TAB SWITCHING
+───────────────────────────────────────────────────────── */
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabId)?.classList.add('active');
+  document.querySelector(`.nav-tab[data-tab="${tabId}"]`)?.classList.add('active');
+  document.querySelector(`.mobile-nav-btn[data-tab="${tabId}"]`)?.classList.add('active');
+  if (tabId === 'destinations') loadDestinations();
+  if (tabId === 'dashboard') updateDashboard();
+  closeSidebar();
+}
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+});
+
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR TOGGLE (mobile)
+───────────────────────────────────────────────────────── */
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  const s = document.getElementById('mainSidebar');
+  const o = document.getElementById('sidebarOverlay');
+  s.classList.toggle('show');
+  o.style.display = s.classList.contains('show') ? 'block' : 'none';
+});
+function closeSidebar() {
+  document.getElementById('mainSidebar').classList.remove('show');
+  document.getElementById('sidebarOverlay').style.display = 'none';
+}
+
+/* ─────────────────────────────────────────────────────────
+   TRIP CONTEXT (from sidebar)
+───────────────────────────────────────────────────────── */
+function getTripContext() {
+  return {
+    destination: document.getElementById('ctx-destination').value.trim(),
+    duration:    parseInt(document.getElementById('ctx-duration').value) || 5,
+    travelers:   parseInt(document.getElementById('ctx-travelers').value) || 1,
+    budget:      document.getElementById('ctx-budget').value.trim(),
+    start_date:  document.getElementById('ctx-start-date').value,
+    style:       document.getElementById('ctx-style').value,
+  };
+}
+function setDestination(name) {
+  document.getElementById('ctx-destination').value = name;
+  showToast(`Destination set to ${name} 🗺️`);
+  updateDashboard();
+}
+
+/* ─────────────────────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────────────────────── */
+function updateDashboard() {
+  const ctx = getTripContext();
+  document.getElementById('dash-destination').textContent = ctx.destination || '—';
+  document.getElementById('dash-duration').textContent    = ctx.duration || '—';
+  document.getElementById('dash-budget').textContent      = ctx.budget ? `₹${parseInt(ctx.budget).toLocaleString('en-IN')}` : '—';
+  document.getElementById('dash-travelers').textContent   = ctx.travelers || '—';
+  document.getElementById('dash-dest-2').textContent      = ctx.destination || 'Not set';
+  document.getElementById('dash-dur-2').textContent       = ctx.duration ? `${ctx.duration} days` : 'Not set';
+  document.getElementById('dash-style-2').textContent     = ctx.style || 'Not set';
+  document.getElementById('dash-trav-2').textContent      = ctx.travelers ? `${ctx.travelers} person(s)` : 'Not set';
+  document.getElementById('dash-date-2').textContent      = ctx.start_date || 'Flexible';
+}
+['ctx-destination','ctx-duration','ctx-travelers','ctx-budget','ctx-start-date','ctx-style'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateDashboard);
+});
+
+/* ─────────────────────────────────────────────────────────
+   MARKDOWN RENDERER (minimal)
+───────────────────────────────────────────────────────── */
+function renderMarkdown(text) {
+  if (!text) return '';
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Headings
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    // Bold & italic
+    .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Inline code
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    // Tables (simple)
+    .replace(/(\|.+\|\n)+/g, m => {
+      const rows = m.trim().split('\n').filter(r => !r.match(/^\|[-| ]+\|$/));
+      const html = rows.map((row, i) => {
+        const cells = row.split('|').filter((_, j, a) => j > 0 && j < a.length - 1);
+        const tag = i === 0 ? 'th' : 'td';
+        return '<tr>' + cells.map(c => `<${tag}>${c.trim()}</${tag}>`).join('') + '</tr>';
+      }).join('');
+      return `<table>${html}</table>`;
+    })
+    // Blockquote
+    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+    // Unordered list
+    .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+    // Ordered list
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+    // Horizontal rule
+    .replace(/^---+$/gm, '<hr/>')
+    // Line breaks
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n/g, '<br/>');
+}
+
+/* ─────────────────────────────────────────────────────────
+   CHAT
+───────────────────────────────────────────────────────── */
+function appendMessage(role, text, isLoading = false) {
+  const messages = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar ${role}">
+      <i class="bi bi-${role === 'ai' ? 'robot' : 'person-fill'}"></i>
+    </div>
+    <div class="msg-bubble">
+      ${isLoading
+        ? `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`
+        : renderMarkdown(text)
+      }
+      ${!isLoading ? `<span class="msg-time">${new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'})}</span>` : ''}
+    </div>`;
+  if (isLoading) div.id = 'loadingMsg';
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+  return div;
+}
+
+async function sendMessage() {
+  const input   = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const msg     = input.value.trim();
+  if (!msg) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+
+  appendMessage('user', msg);
+  const loadingEl = appendMessage('ai', '', true);
+
+  const tripContext = getTripContext();
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, trip_context: tripContext, history: chatHistory }),
+    });
+    const data = await res.json();
+    loadingEl.remove();
+    appendMessage('ai', data.response || 'Sorry, I could not get a response. Please try again.');
+    chatHistory.push({ role: 'user', content: msg });
+    chatHistory.push({ role: 'assistant', content: data.response });
+    if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+    // Show weather if available
+    if (data.weather && data.weather.temp_c !== undefined) {
+      showWeatherBanner(data.weather);
+    }
+  } catch (err) {
+    loadingEl.remove();
+    appendMessage('ai', '⚠️ Network error. Please check your connection and try again.');
+  }
+  sendBtn.disabled = false;
+}
+
+function sendQuickPrompt(btn) {
+  document.getElementById('chatInput').value = btn.textContent.trim();
+  sendMessage();
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+document.getElementById('chatInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+document.getElementById('clearChatBtn').addEventListener('click', () => {
+  document.getElementById('chatMessages').innerHTML = '';
+  chatHistory = [];
+  appendMessage('ai', 'Chat cleared! 🗺️ Ready for a new trip — where would you like to go?');
+  showToast('Chat cleared');
+});
+
+/* ─────────────────────────────────────────────────────────
+   WEATHER BANNER
+───────────────────────────────────────────────────────── */
+function showWeatherBanner(w) {
+  const icons = { '01': '☀️','02': '⛅','03': '🌥️','04': '☁️','09': '🌧️','10': '🌦️','11': '⛈️','13': '❄️','50': '🌫️' };
+  const code = (w.icon || '01').substring(0, 2);
+  const banner = document.getElementById('weatherBanner');
+  document.getElementById('weatherIcon').textContent   = icons[code] || '🌤️';
+  document.getElementById('weatherDesc').textContent   = w.description || '';
+  document.getElementById('weatherDetail').textContent = `Feels like ${w.feels_like}°C · Humidity ${w.humidity}%`;
+  document.getElementById('weatherTemp').textContent   = `${Math.round(w.temp_c)}°C`;
+  banner.classList.remove('d-none');
+}
+
+/* ─────────────────────────────────────────────────────────
+   ITINERARY BUILDER
+───────────────────────────────────────────────────────── */
+document.querySelectorAll('#itinStylePills .style-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('#itinStylePills .style-pill').forEach(p => p.classList.remove('selected'));
+    pill.classList.add('selected');
+    selectedItinStyle = pill.dataset.style;
+  });
+});
+
+async function generateItinerary() {
+  const dest = document.getElementById('itin-destination').value.trim();
+  if (!dest) { showToast('Please enter a destination ✈️', 'warn'); return; }
+
+  const btn = document.getElementById('generateItinBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating…';
+
+  const payload = {
+    destination:          dest,
+    duration:             parseInt(document.getElementById('itin-duration').value) || 5,
+    travelers:            parseInt(document.getElementById('itin-travelers').value) || 1,
+    start_date:           document.getElementById('itin-start-date').value,
+    group_type:           document.getElementById('itin-group-type').value,
+    budget:               document.getElementById('itin-budget').value,
+    style:                selectedItinStyle,
+    special_requirements: document.getElementById('itin-special').value.trim(),
+  };
+
+  try {
+    const res  = await fetch('/api/generate-itinerary', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    document.getElementById('itinContent').innerHTML = renderMarkdown(data.itinerary || data.error || 'No response received.');
+    document.getElementById('itinResult').classList.remove('d-none');
+    if (data.weather && data.weather.temp_c) {
+      const w = data.weather;
+      document.getElementById('itinWeather').innerHTML = `🌤️ <strong>${w.city}</strong>: ${w.description}, <strong>${Math.round(w.temp_c)}°C</strong> · Humidity ${w.humidity}%`;
+      document.getElementById('itinWeather').classList.remove('d-none');
+    }
+    document.getElementById('itinResult').scrollIntoView({ behavior: 'smooth' });
+    showToast('Itinerary generated! 🗺️');
+  } catch (err) {
+    showToast('Error generating itinerary. Check server.', 'error');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-magic"></i> Generate AI Itinerary';
+}
+
+/* ─────────────────────────────────────────────────────────
+   BUDGET CALCULATOR
+───────────────────────────────────────────────────────── */
+async function calculateBudget() {
+  const dest = document.getElementById('bud-destination').value.trim();
+  if (!dest) { showToast('Please enter a destination 💰', 'warn'); return; }
+
+  const btn = document.getElementById('calcBudgetBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Calculating…';
+
+  const payload = {
+    destination: dest,
+    from_city:   document.getElementById('bud-from').value.trim() || 'Delhi',
+    duration:    parseInt(document.getElementById('bud-duration').value) || 5,
+    travelers:   parseInt(document.getElementById('bud-travelers').value) || 2,
+    group_type:  document.getElementById('bud-group-type').value,
+    style:       document.getElementById('bud-style').value,
+  };
+
+  try {
+    const res  = await fetch('/api/calculate-budget', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    document.getElementById('budgetContent').innerHTML = renderMarkdown(data.budget_plan || data.error || 'No response.');
+    document.getElementById('budgetResult').classList.remove('d-none');
+    document.getElementById('budgetResult').scrollIntoView({ behavior: 'smooth' });
+    showToast('Budget calculated! 💰');
+  } catch (err) {
+    showToast('Error calculating budget. Check server.', 'error');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-calculator-fill"></i> Calculate Budget';
+}
+
+/* ─────────────────────────────────────────────────────────
+   GROUP / FAMILY PLANNER
+───────────────────────────────────────────────────────── */
+// Live group preview badges
+['grp-adults','grp-children','grp-elderly'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateGroupBadges);
+});
+function updateGroupBadges() {
+  const a = parseInt(document.getElementById('grp-adults').value) || 0;
+  const c = parseInt(document.getElementById('grp-children').value) || 0;
+  const e = parseInt(document.getElementById('grp-elderly').value) || 0;
+  document.getElementById('grp-adults-badge').textContent   = `👨 ${a} Adult${a !== 1 ? 's' : ''}`;
+  document.getElementById('grp-children-badge').textContent = `👦 ${c} Child${c !== 1 ? 'ren' : ''}`;
+  const eb = document.getElementById('grp-elderly-badge');
+  eb.textContent   = `👴 ${e} Elderly`;
+  eb.style.display = e > 0 ? 'inline-flex' : 'none';
+}
+
+async function planGroupTrip() {
+  const dest = document.getElementById('grp-destination').value.trim();
+  if (!dest) { showToast('Please enter a destination 👥', 'warn'); return; }
+
+  const btn = document.getElementById('planGroupBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Planning…';
+
+  const adults   = parseInt(document.getElementById('grp-adults').value) || 2;
+  const children = parseInt(document.getElementById('grp-children').value) || 0;
+  const elderly  = parseInt(document.getElementById('grp-elderly').value) || 0;
+
+  const payload = {
+    destination:        dest,
+    duration:           parseInt(document.getElementById('grp-duration').value) || 7,
+    group_type:         document.getElementById('grp-type').value,
+    group_size:         adults + children + elderly,
+    adults, children, elderly,
+    budget_per_person:  parseInt(document.getElementById('grp-budget-pp').value) || 25000,
+    special_needs:      document.getElementById('grp-special').value.trim(),
+  };
+
+  try {
+    const res  = await fetch('/api/group-planner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    document.getElementById('groupContent').innerHTML = renderMarkdown(data.group_plan || data.error || 'No response.');
+    document.getElementById('groupResult').classList.remove('d-none');
+    if (data.weather && data.weather.temp_c) {
+      const w = data.weather;
+      document.getElementById('grpWeather').innerHTML = `🌤️ <strong>${w.city}</strong>: ${w.description}, <strong>${Math.round(w.temp_c)}°C</strong>`;
+      document.getElementById('grpWeather').classList.remove('d-none');
+    }
+    document.getElementById('groupResult').scrollIntoView({ behavior: 'smooth' });
+    showToast('Group plan ready! 👨‍👩‍👧');
+  } catch (err) {
+    showToast('Error generating group plan. Check server.', 'error');
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<i class="bi bi-magic"></i> Generate Group Plan';
+}
+
+/* ─────────────────────────────────────────────────────────
+   DESTINATIONS TAB
+───────────────────────────────────────────────────────── */
+const DEST_FLAGS = {
+  'Goa':'🏖️','Rajasthan':'🏰','Kerala':'🌴','Himachal Pradesh':'🏔️','Uttarakhand':'🏔️',
+  'Andaman & Nicobar Islands':'🏝️','Ladakh':'🗻','Coorg, Karnataka':'☕',
+  'Ooty & Kodaikanal, Tamil Nadu':'🌿','Meghalaya':'🌧️','Varanasi':'🪔','Agra':'🕌',
+  'Mumbai':'🏙️','Delhi':'🏛️','Mysuru':'🎪',
+  'Thailand':'🐘','Malaysia':'🌺','Sri Lanka':'🦁','Nepal':'🏔️','Bhutan':'🐉',
+  'Maldives':'🐠','Indonesia/Bali':'🌺','Cambodia':'🏛️','Vietnam':'🍜',
+  'UAE/Dubai':'🏙️','Singapore':'🦁','Qatar':'☪️','Oman':'🏜️',
+  'Jordan':'🏺','Egypt':'🐫','Mauritius':'🌊','Seychelles':'🐢','Fiji':'🌴',
+};
+
+async function loadDestinations() {
+  try {
+    const res  = await fetch('/api/destinations');
+    const data = await res.json();
+
+    const dGrid = document.getElementById('domesticGrid');
+    dGrid.innerHTML = data.domestic.map(d => {
+      const flag = DEST_FLAGS[d] || '🗺️';
+      const name = d.split('(')[0].trim();
+      return `<div class="dest-card" onclick="chatAbout('${name}')">
+        <span class="dest-flag">${flag}</span>${name}
+      </div>`;
+    }).join('');
+
+    const iGrid = document.getElementById('internationalGrid');
+    iGrid.innerHTML = data.international_visa_friendly.map(d => {
+      const name = d.split('(')[0].trim();
+      const flag = DEST_FLAGS[name] || '🌍';
+      const badge = d.includes('no visa') ? '🟢 No Visa' : d.includes('on-arrival') ? '🟡 On Arrival' : '🔵 e-Visa';
+      return `<div class="dest-card" onclick="chatAbout('${name}')">
+        <span class="dest-flag">${flag}</span>${name}<br/>
+        <small style="font-size:.65rem;color:var(--accent);">${badge}</small>
+      </div>`;
+    }).join('');
+
+    const rList = document.getElementById('budgetRoutesList');
+    rList.innerHTML = data.budget_routes.map(r =>
+      `<div>✈️ ${r}</div>`
+    ).join('');
+  } catch (err) {
+    console.error('Failed to load destinations:', err);
+  }
+}
+
+function chatAbout(destination) {
+  switchTab('chat');
+  document.getElementById('chatInput').value = `Tell me about visiting ${destination} — best time to go, must-see spots, budget tips for Indian travelers.`;
+  sendMessage();
+}
+
+/* ─────────────────────────────────────────────────────────
+   COPY RESULT
+───────────────────────────────────────────────────────── */
+function copyResult(elementId) {
+  const el = document.getElementById(elementId);
+  const text = el ? el.innerText : '';
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard 📋'));
+}
+
+/* ─────────────────────────────────────────────────────────
+   TOAST NOTIFICATIONS
+───────────────────────────────────────────────────────── */
+function showToast(msg, type = 'info') {
+  const area  = document.getElementById('toastArea');
+  const toast = document.createElement('div');
+  const icons = { info: 'ℹ️', warn: '⚠️', error: '❌' };
+  toast.className = 'toast-msg';
+  toast.textContent = `${icons[type] || 'ℹ️'} ${msg}`;
+  area.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+/* ─────────────────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────────────────── */
+(async function init() {
+  try {
+    const res  = await fetch('/api/agent-info');
+    const data = await res.json();
+    document.getElementById('agentSpecBadge').textContent = data.specialization || 'balanced';
+    document.getElementById('modelDisplay').textContent   = data.model || 'ibm/granite-3-8b-instruct';
+  } catch (_) {}
+  updateDashboard();
+})();
+</script>
+</body>
+</html>
